@@ -13,11 +13,35 @@ on:
       - "android/app/src/main/assets/www/**"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
+    inputs:
+      device_package:
+        description: Build an unsigned iPhone/iPad IPA for local signing
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 jobs:
+  device:
+    name: Unsigned iPhone and iPad package
+    if: github.event_name == 'workflow_dispatch' && inputs.device_package
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Show the Xcode version
+        run: xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build and validate the device package
+        run: bash ios/PhoneBox/scripts/build-device.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phonebox-ios-device-unsigned
+          path: ios/PhoneBox/build/device/PhoneBox-unsigned.ipa
+          if-no-files-found: error
+
   simulator:
     name: iOS Simulator build
     runs-on: macos-15
