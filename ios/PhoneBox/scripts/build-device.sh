@@ -33,7 +33,7 @@ for resource in Info.plist PhoneBox PanelShim.js www/index.html www/main.js www/
 done
 platform=$(/usr/bin/plutil -extract CFBundleSupportedPlatforms.0 raw -o - "$app/Info.plist")
 test "$platform" = iPhoneOS || { echo "error: refusing to package a simulator app" >&2; exit 1; }
-/usr/bin/lipo -verify_arch arm64 "$app/PhoneBox"
+/usr/bin/lipo "$app/PhoneBox" -verify_arch arm64
 
 staging="$(mktemp -d "$build_dir/package.XXXXXX")"
 mkdir -p "$staging/Payload"
